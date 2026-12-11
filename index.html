@@ -3,366 +3,385 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GIS PAUD-PNF</title>
+<title>Peta Sebaran PAUD-PNF — Dinas Pendidikan Kabupaten Ciamis</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css"/>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
-  <!-- Mobile sidebar overlay -->
-  <div id="sb-overlay" onclick="closeSidebarMobile()"></div>
 
-  <div id="sidebar">
-    <div id="hdr">
-      <div class="hdr-top">
-        <div>
-          <h1>Sistem Informasi Geografis PAUD-PNF</h1>
-          <p>Disdik Ciamis &mdash; Jawa Barat</p>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <div class="live-dot">Live</div>
-          <button id="hdr-close-btn" onclick="closeSidebarMobile()" title="Tutup panel">✕</button>
-        </div>
-      </div>
-      <!-- Mobile drag handle -->
-      <div id="sb-drag-handle"><div id="sb-drag-pill"></div></div>
+<header id="hdr">
+  <div class="logo-wrap">
+    <div class="logo-badge">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+      </svg>
     </div>
-
-    <!-- Stats -->
-    <div id="stats">
-      <div class="stat" style="--c:var(--text)" id="st-all" onclick="setBentuk('')" title="Semua">
-        <div class="snum" id="n-all">0</div><div class="slbl">Total</div>
-      </div>
-      <div></div><div></div>
-      <div class="stat" style="--c:var(--TK)" id="st-TK" onclick="setBentuk('TK')" title="TK">
-        <div class="snum" id="n-TK">0</div><div class="slbl">TK</div>
-      </div>
-      <div class="stat" style="--c:var(--KB)" id="st-KB" onclick="setBentuk('KB')" title="KB">
-        <div class="snum" id="n-KB">0</div><div class="slbl">KB</div>
-      </div>
-      <div class="stat" style="--c:var(--SPS)" id="st-SPS" onclick="setBentuk('SPS')" title="SPS">
-        <div class="snum" id="n-SPS">0</div><div class="slbl">SPS</div>
-      </div>
-      <div class="stat" style="--c:var(--TPA)" id="st-TPA" onclick="setBentuk('TPA')" title="TPA">
-        <div class="snum" id="n-TPA">0</div><div class="slbl">TPA</div>
-      </div>
-      <div class="stat" style="--c:var(--PKBM)" id="st-PKBM" onclick="setBentuk('PKBM')" title="PKBM">
-        <div class="snum" id="n-PKBM">0</div><div class="slbl">PKBM</div>
-      </div>
-      <div class="stat" style="--c:var(--SKB)" id="st-SKB" onclick="setBentuk('SKB')" title="SKB">
-        <div class="snum" id="n-SKB">0</div><div class="slbl">SKB</div>
-      </div>
+    <div>
+      <div class="logo-title">GIS PAUD-PNF Disdik Ciamis</div>
+      <div class="logo-sub">Peta Sebaran Satuan Pendidikan PAUD &amp; Pendidikan Nonformal — Kab. Ciamis</div>
     </div>
-
-    <!-- Search -->
-    <div class="sidebox">
-      <div class="srch">
-        <span class="srch-ic">🔍</span>
-        <input type="text" placeholder="Cari ..." id="search" oninput="onSearch()">
-        <span class="srch-clear" id="clr" onclick="clearSearch()">✕</span>
-      </div>
-    </div>
-
-    <!-- Selects -->
-    <div class="sel-row">
-      <select class="sel" id="kec-sel" onchange="applyFilters()">
-        <option value="">— Semua Kecamatan —</option>
-      </select>
-      <select class="sel" id="status-sel" onchange="applyFilters()" style="max-width:110px">
-        <option value="">Semua Status</option>
-        <option value="Negeri">Negeri</option>
-        <option value="Swasta">Swasta</option>
-      </select>
-    </div>
-
-    <!-- Bentuk chips -->
-    <div id="chips">
-      <span class="chip on" style="--c:var(--text)" data-b="" onclick="chipClick(this)">Semua</span>
-      <span class="chip" style="--c:var(--TK)" data-b="TK" onclick="chipClick(this)">TK</span>
-      <span class="chip" style="--c:var(--KB)" data-b="KB" onclick="chipClick(this)">KB</span>
-      <span class="chip" style="--c:var(--SPS)" data-b="SPS" onclick="chipClick(this)">SPS</span>
-      <span class="chip" style="--c:var(--PKBM)" data-b="PKBM" onclick="chipClick(this)">PKBM</span>
-      <span class="chip" style="--c:var(--SKB)" data-b="SKB" onclick="chipClick(this)">SKB</span>
-      <span class="chip" style="--c:var(--TPA)" data-b="TPA" onclick="chipClick(this)">TPA</span>
-      <span class="chip" style="--c:#ff6b6b" data-b="nocoord" onclick="chipClick(this)">📍 Tanpa Koor.</span>
-    </div>
-
-    <!-- List head -->
-    <div class="list-head">
-      <span class="rcnt" id="rcnt"></span>
-      <select class="sort-btn" id="sort-sel" onchange="applyFilters()" style="appearance:auto;border-radius:6px;padding:3px 6px;background:var(--s2);border:1px solid var(--border);color:var(--text2);font-size:10.5px;cursor:pointer">
-        <option value="nama">A–Z Nama</option>
-        <option value="kec">A–Z Kecamatan</option>
-        <option value="bentuk">Jenis</option>
-      </select>
-    </div>
-
-    <!-- List -->
-    <div id="list"></div>
-
-    <!-- Sidebar toggle (desktop) -->
-    <div id="tog" onclick="toggleSidebar()">◀</div>
-    <!-- Desktop resize handle -->
-    <div id="sb-resize"></div>
   </div>
+  <div class="hdr-stats">
+    <div class="stat-pill"><span class="stat-dot" style="background:#3b82f6"></span><span id="stat-total">0</span>&nbsp;Total Satuan</div>
+    <div class="stat-pill"><span class="stat-dot" style="background:#10b981"></span><span id="stat-coord">0</span>&nbsp;Berkoordinat</div>
+    <div class="stat-pill"><span class="stat-dot" style="background:#f59e0b"></span><span id="stat-kec">0</span>&nbsp;Kecamatan</div>
+    <button class="hdr-data-btn" id="hdr-data-btn" onclick="openDataPanel('tambah')" title="Kelola Data Sekolah (Tambah / Ubah / Hapus)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+      </svg>
+      <span>Kelola Data</span>
+      <span class="hdr-badge" id="hdr-change-badge" style="display:none">0</span>
+    </button>
+  </div>
+</header>
 
-  <div id="map-container">
-    <!-- Top controls -->
-    <div id="map-top">
-      <button class="mbt on" id="btn-osm" onclick="switchTile('osm')">🗺 Peta</button>
-      <button class="mbt" id="btn-sat" onclick="switchTile('sat')">🛰 Satelit</button>
-      <button class="mbt" id="btn-choro" onclick="toggleChoro()">📊 Choropleth</button>
-      <button class="mbt" id="btn-cluster" onclick="toggleCluster()">🔵 Cluster</button>
-      <button class="mbt" id="btn-lbl" onclick="toggleLabels()">🏷 Label</button>
-      <button class="mbt" id="btn-fit" onclick="fitAll()">⛶ Reset</button>
-      <button class="mbt mbt-data" id="btn-data" onclick="openDataPanel()">✏️ Update Data</button>
+<div id="main">
+  <aside id="sidebar">
+    <div class="sb-top">
+      <div class="search-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input id="search-input" type="text" placeholder="Cari nama sekolah, NPSN, desa, kecamatan…" autocomplete="off">
+        <button id="clear-search" title="Hapus pencarian" style="display:none">✕</button>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-label">Kecamatan</div>
+        <select id="kec-sel" class="kec-select">
+          <option value="">— Semua Kecamatan —</option>
+        </select>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-label-row">
+          <span class="filter-label">Bentuk Pendidikan</span>
+          <button id="btn-all-bentuk" class="link-btn">Semua</button>
+        </div>
+        <div id="bentuk-chips" class="chips-wrap"></div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-label">Status Satuan</div>
+        <div class="status-group">
+          <button class="st-btn active" data-st="ALL">Semua</button>
+          <button class="st-btn" data-st="NEGERI">Negeri</button>
+          <button class="st-btn" data-st="SWASTA">Swasta</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-label">Tampilan Peta</div>
+        <div class="toggle-row">
+          <label class="toggle-item">
+            <input type="checkbox" id="chk-choro" checked>
+            <span class="tog-track"></span>
+            <span>Warna Kecamatan</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chk-markers" checked>
+            <span class="tog-track"></span>
+            <span>Titik Sekolah</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chk-labels" checked>
+            <span class="tog-track"></span>
+            <span>Label (Zoom)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="result-bar">
+        <span>Menampilkan <strong id="res-count">0</strong> satuan</span>
+        <button id="btn-reset" class="link-btn" style="display:none">Reset Filter</button>
+      </div>
     </div>
 
+    <div id="school-list" class="school-list"></div>
+  </aside>
+
+  <button id="sb-toggle" title="Tampilkan / Sembunyikan Panel">
+    <svg id="sb-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+  </button>
+
+  <div id="map-wrap">
     <div id="map"></div>
 
-    <!-- Legend -->
-    <div id="legend">
-      <div class="li"><div class="ldot" style="background:var(--TK)"></div>TK <span class="lcount" id="lc-TK"></span></div>
-      <div class="li"><div class="ldot" style="background:var(--KB)"></div>KB <span class="lcount" id="lc-KB"></span></div>
-      <div class="li"><div class="ldot" style="background:var(--SPS)"></div>SPS <span class="lcount" id="lc-SPS"></span></div>
-      <div class="li"><div class="ldot" style="background:var(--PKBM)"></div>PKBM <span class="lcount" id="lc-PKBM"></span></div>
-      <div class="li"><div class="ldot" style="background:var(--TPA)"></div>TPA <span class="lcount" id="lc-TPA"></span></div>
-      <div class="li"><div class="ldot" style="background:var(--SKB)"></div>SKB <span class="lcount" id="lc-SKB"></span></div>
-      <div class="li"><div class="lline"></div>Batas Kecamatan</div>
+    <div id="basemap-bar" class="map-ctrl-card">
+      <button class="bm-btn active" data-bm="osm" title="OpenStreetMap">Peta</button>
+      <button class="bm-btn" data-bm="sat" title="Citra Satelit">Satelit</button>
+      <button class="bm-btn" data-bm="topo" title="Peta Topografi">Topo</button>
+      <button class="bm-btn" data-bm="clean" title="Peta Bersih">Minimal</button>
     </div>
 
-    <!-- Choropleth panel -->
-    <div id="cp">
-      <h4>Kepadatan per Kecamatan</h4>
-      <div id="cscale"></div>
-      <div class="clbls"><span id="cmin"></span><span id="cmax"></span></div>
+    <div id="legend-card" class="map-ctrl-card">
+      <div class="leg-title">Keterangan</div>
+      <div class="leg-section">
+        <div class="leg-sub">Bentuk Pendidikan</div>
+        <div id="leg-bentuk"></div>
+      </div>
+      <div class="leg-section" id="leg-choro-sec">
+        <div class="leg-sub">Kepadatan per Kecamatan</div>
+        <div class="choro-grad"></div>
+        <div class="choro-labels"><span id="choro-min">0</span><span>Sedang</span><span id="choro-max">0</span></div>
+      </div>
+    </div>
+
+    <div id="kec-tooltip" style="display:none"></div>
+
+    <button id="fit-btn" class="map-ctrl-card fit-btn" title="Tampilkan Seluruh Kab. Ciamis">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <span>Seluruh Ciamis</span>
+    </button>
+
+    <div id="data-drawer" class="data-drawer" aria-hidden="true">
+      <div class="dd-header">
+        <div class="dd-title-row">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          </svg>
+          <span>Kelola Data Satuan Pendidikan</span>
+        </div>
+        <button class="dd-close" onclick="closeDataPanel()" title="Tutup Panel">✕</button>
+      </div>
+
+      <div class="dd-tabs">
+        <button class="dd-tab active" data-tab="tambah" onclick="switchDataTab('tambah')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah
+        </button>
+        <button class="dd-tab" data-tab="ubah" onclick="switchDataTab('ubah')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Ubah
+        </button>
+        <button class="dd-tab" data-tab="hapus" onclick="switchDataTab('hapus')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Hapus
+        </button>
+        <button class="dd-tab" data-tab="export" onclick="switchDataTab('export')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Simpan
+        </button>
+      </div>
+
+      <div id="tab-tambah" class="dd-body">
+        <div class="dd-info-banner">
+          Isi formulir di bawah untuk menambahkan satuan pendidikan baru ke peta. Klik peta saat mode <strong>Pilih di Peta</strong> aktif untuk mengisi koordinat otomatis.
+        </div>
+        <div class="form-grid">
+          <div class="fg-full">
+            <label class="fl">Nama Satuan Pendidikan <span class="req">*</span></label>
+            <input id="t-nama" class="fi" type="text" placeholder="cth: TK HARAPAN BANGSA">
+          </div>
+          <div>
+            <label class="fl">NPSN <span class="req">*</span></label>
+            <input id="t-npsn" class="fi" type="text" placeholder="8 digit angka" maxlength="10">
+          </div>
+          <div>
+            <label class="fl">Bentuk Pendidikan <span class="req">*</span></label>
+            <select id="t-bentuk" class="fi">
+              <option value="KB">KB — Kelompok Bermain</option>
+              <option value="TK">TK — Taman Kanak-Kanak</option>
+              <option value="SPS">SPS — Satuan PAUD Sejenis</option>
+              <option value="TPA">TPA — Taman Penitipan Anak</option>
+              <option value="PKBM">PKBM — Pusat Kegiatan Belajar Masyarakat</option>
+              <option value="SKB">SKB — Sanggar Kegiatan Belajar</option>
+              <option value="KURSUS">KURSUS — Lembaga Kursus</option>
+            </select>
+          </div>
+          <div>
+            <label class="fl">Status <span class="req">*</span></label>
+            <select id="t-status" class="fi">
+              <option value="SWASTA">SWASTA</option>
+              <option value="NEGERI">NEGERI</option>
+            </select>
+          </div>
+          <div>
+            <label class="fl">Kecamatan <span class="req">*</span></label>
+            <select id="t-kecamatan" class="fi">
+              <option value="">— Pilih Kecamatan —</option>
+            </select>
+          </div>
+          <div class="fg-full" id="t-kec-custom-wrap" style="display:none">
+            <label class="fl">Nama Kecamatan Baru <span class="req">*</span></label>
+            <input id="t-kec-custom" class="fi" type="text" placeholder="Nama kecamatan">
+          </div>
+          <div>
+            <label class="fl">Desa / Kelurahan</label>
+            <input id="t-desa" class="fi" type="text" placeholder="Nama desa / kelurahan">
+          </div>
+          <div>
+            <label class="fl">Alamat Jalan / Dusun</label>
+            <input id="t-alamat" class="fi" type="text" placeholder="Dusun / Jl. …">
+          </div>
+          <div class="fg-full">
+            <div class="coord-row-label">
+              <label class="fl" style="margin:0">Koordinat (Opsional)</label>
+              <button type="button" class="pick-map-btn" id="t-pick-btn" onclick="pickCoordFromMap('t')">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Pilih di Peta
+              </button>
+            </div>
+            <div class="coord-inputs">
+              <input id="t-lat" class="fi" type="text" inputmode="decimal" placeholder="Latitude (cth: -7.3210)">
+              <input id="t-lng" class="fi" type="text" inputmode="decimal" placeholder="Longitude (cth: 108.3540)">
+            </div>
+          </div>
+        </div>
+        <div id="t-msg" class="dd-msg" style="display:none"></div>
+        <div class="dd-actions">
+          <button type="button" class="btn-secondary" onclick="resetTambahForm()">Reset</button>
+          <button type="button" class="btn-primary" onclick="tambahData()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Tambahkan ke Peta
+          </button>
+        </div>
+      </div>
+
+      <div id="tab-ubah" class="dd-body" style="display:none">
+        <div class="dd-info-banner">
+          Cari sekolah berdasarkan <strong>nama</strong> atau <strong>NPSN</strong>, atau klik <strong>Ubah Data</strong> pada popup pin di peta.
+        </div>
+        <div class="search-edit-wrap">
+          <input id="u-search" class="fi" type="text" placeholder="Ketik nama sekolah atau NPSN…" oninput="searchForEdit(this.value)">
+          <div id="u-results" class="edit-pick-list"></div>
+        </div>
+
+        <div id="u-form-wrap" style="display:none">
+          <div class="editing-pill" id="u-editing-badge">Mengubah: —</div>
+          <input type="hidden" id="u-idx">
+          <div class="form-grid">
+            <div class="fg-full">
+              <label class="fl">Nama Satuan Pendidikan <span class="req">*</span></label>
+              <input id="u-nama" class="fi" type="text">
+            </div>
+            <div>
+              <label class="fl">NPSN <span class="req">*</span></label>
+              <input id="u-npsn" class="fi" type="text" maxlength="10">
+            </div>
+            <div>
+              <label class="fl">Bentuk Pendidikan <span class="req">*</span></label>
+              <select id="u-bentuk" class="fi">
+                <option value="KB">KB — Kelompok Bermain</option>
+                <option value="TK">TK — Taman Kanak-Kanak</option>
+                <option value="SPS">SPS — Satuan PAUD Sejenis</option>
+                <option value="TPA">TPA — Taman Penitipan Anak</option>
+                <option value="PKBM">PKBM — Pusat Kegiatan Belajar Masyarakat</option>
+                <option value="SKB">SKB — Sanggar Kegiatan Belajar</option>
+                <option value="KURSUS">KURSUS — Lembaga Kursus</option>
+              </select>
+            </div>
+            <div>
+              <label class="fl">Status <span class="req">*</span></label>
+              <select id="u-status" class="fi">
+                <option value="SWASTA">SWASTA</option>
+                <option value="NEGERI">NEGERI</option>
+              </select>
+            </div>
+            <div>
+              <label class="fl">Kecamatan <span class="req">*</span></label>
+              <select id="u-kecamatan" class="fi"></select>
+            </div>
+            <div>
+              <label class="fl">Desa / Kelurahan</label>
+              <input id="u-desa" class="fi" type="text">
+            </div>
+            <div>
+              <label class="fl">Alamat Jalan / Dusun</label>
+              <input id="u-alamat" class="fi" type="text">
+            </div>
+            <div class="fg-full">
+              <div class="coord-row-label">
+                <label class="fl" style="margin:0">Koordinat</label>
+                <button type="button" class="pick-map-btn" id="u-pick-btn" onclick="pickCoordFromMap('u')">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Pilih di Peta
+                </button>
+              </div>
+              <div class="coord-inputs">
+                <input id="u-lat" class="fi" type="text" inputmode="decimal" placeholder="Latitude">
+                <input id="u-lng" class="fi" type="text" inputmode="decimal" placeholder="Longitude">
+              </div>
+            </div>
+          </div>
+          <div id="u-msg" class="dd-msg" style="display:none"></div>
+          <div class="dd-actions">
+            <button type="button" class="btn-secondary" onclick="batalEdit()">Batal</button>
+            <button type="button" class="btn-primary" onclick="simpanEdit()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Simpan Perubahan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-hapus" class="dd-body" style="display:none">
+        <div class="dd-info-banner warn">
+          Cari sekolah berdasarkan <strong>nama</strong> atau <strong>NPSN</strong> untuk menghapusnya dari peta, atau klik <strong>Hapus</strong> pada popup pin di peta.
+        </div>
+        <input id="h-search" class="fi" type="text" placeholder="Ketik nama sekolah atau NPSN…" oninput="searchForDelete(this.value)">
+        <div id="h-results" class="edit-pick-list" style="margin-top:8px"></div>
+        <div id="h-confirm-box" class="del-confirm-box" style="display:none">
+          <div class="del-confirm-title">Konfirmasi Penghapusan</div>
+          <div id="h-confirm-info" class="del-confirm-info"></div>
+          <input type="hidden" id="h-idx">
+          <div class="dd-actions" style="margin-top:10px">
+            <button type="button" class="btn-secondary" onclick="batalHapus()">Batal</button>
+            <button type="button" class="btn-danger" onclick="konfirmasiHapus()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              Ya, Hapus Data Ini
+            </button>
+          </div>
+        </div>
+        <div id="h-msg" class="dd-msg" style="display:none"></div>
+      </div>
+
+      <div id="tab-export" class="dd-body" style="display:none">
+        <div class="dd-info-banner">
+          Perubahan data tersimpan di sesi browser saat ini. Unduh file di bawah agar perubahan tersimpan permanen.
+        </div>
+        <div class="changelog-summary" id="changelog-summary">
+          <div class="cl-row"><span>Total satuan saat ini</span><strong id="exp-total">0</strong></div>
+          <div class="cl-row"><span>Ditambahkan sesi ini</span><strong id="exp-added" style="color:#10b981">0</strong></div>
+          <div class="cl-row"><span>Diubah sesi ini</span><strong id="exp-edited" style="color:#3b82f6">0</strong></div>
+          <div class="cl-row"><span>Dihapus sesi ini</span><strong id="exp-deleted" style="color:#ef4444">0</strong></div>
+        </div>
+        <div class="export-cards">
+          <div class="exp-card">
+            <div class="exp-card-title">Unduh schools.json</div>
+            <div class="exp-card-desc">Ganti file <code>schools.json</code> di folder aplikasi Anda dengan file ini agar semua perubahan permanen.</div>
+            <button type="button" class="btn-primary" style="width:100%;margin-top:8px" onclick="exportJSON()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Unduh schools.json
+            </button>
+          </div>
+          <div class="exp-card">
+            <div class="exp-card-title">Unduh Data CSV (Excel)</div>
+            <div class="exp-card-desc">Ekspor seluruh data satuan pendidikan (atau hasil filter aktif) dalam format CSV yang dapat dibuka di Microsoft Excel.</div>
+            <div class="exp-csv-btns">
+              <button type="button" class="btn-secondary" style="flex:1" onclick="exportCSV(false)">Semua Data</button>
+              <button type="button" class="btn-secondary" style="flex:1" onclick="exportCSV(true)">Hasil Filter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pick-banner" style="display:none">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Klik titik lokasi sekolah pada peta…</span>
+      <button onclick="cancelCoordPick()">Batal</button>
     </div>
   </div>
-</div>
-
-<!-- Mobile FAB: open sidebar -->
-<button id="mob-fab" onclick="openSidebarMobile()" title="Buka panel">
-  <span id="mob-fab-icon">☰</span>
-  <span id="mob-fab-label">Daftar</span>
-</button>
-
-<!-- Data Panel Overlay -->
-<div id="data-overlay" onclick="closeDataPanelOutside(event)"></div>
-
-<!-- Data Management Panel -->
-<div id="data-panel">
-  <div id="dp-header">
-    <div>
-      <h2 id="dp-title">Update Data Sekolah</h2>
-      <p id="dp-subtitle">Kelola data lembaga PAUD-PNF</p>
-    </div>
-    <button id="dp-close" onclick="closeDataPanel()">✕</button>
-  </div>
-
-  <!-- Tab Nav -->
-  <div id="dp-tabs">
-    <button class="dp-tab active" data-tab="tambah" onclick="switchTab(this,'tambah')">➕ Tambah</button>
-    <button class="dp-tab" data-tab="ubah" onclick="switchTab(this,'ubah')">✏️ Ubah</button>
-    <button class="dp-tab" data-tab="hapus" onclick="switchTab(this,'hapus')">🗑️ Hapus</button>
-    <button class="dp-tab" data-tab="export" onclick="switchTab(this,'export')">📥 Export</button>
-  </div>
-
-  <!-- Tab: Tambah -->
-  <div class="dp-body" id="tab-tambah">
-    <div class="dp-form-title">Data Lembaga Baru</div>
-    <div class="form-grid" id="form-tambah">
-      <div class="fg-full">
-        <label>NPSN <span class="req">*</span></label>
-        <input type="text" id="t-npsn" placeholder="cth. 69776568">
-      </div>
-      <div class="fg-full">
-        <label>Nama Lembaga <span class="req">*</span></label>
-        <input type="text" id="t-nama" placeholder="Nama lengkap lembaga">
-      </div>
-      <div class="fg-full">
-        <label>Alamat</label>
-        <input type="text" id="t-alamat" placeholder="Jalan / Dusun / RT RW">
-      </div>
-      <div>
-        <label>Desa <span class="req">*</span></label>
-        <input type="text" id="t-desa" placeholder="Nama desa">
-      </div>
-      <div>
-        <label>Kecamatan <span class="req">*</span></label>
-        <select id="t-kecamatan">
-          <option value="">— Pilih Kecamatan —</option>
-        </select>
-      </div>
-      <div>
-        <label>Bentuk <span class="req">*</span></label>
-        <select id="t-bentuk">
-          <option value="">— Pilih —</option>
-          <option value="TK">TK</option>
-          <option value="KB">KB</option>
-          <option value="SPS">SPS</option>
-          <option value="TPA">TPA</option>
-          <option value="PKBM">PKBM</option>
-          <option value="SKB">SKB</option>
-        </select>
-      </div>
-      <div>
-        <label>Status <span class="req">*</span></label>
-        <select id="t-status">
-          <option value="">— Pilih —</option>
-          <option value="Negeri">Negeri</option>
-          <option value="Swasta">Swasta</option>
-        </select>
-      </div>
-      <div>
-        <label>Latitude</label>
-        <input type="number" id="t-lat" placeholder="cth. -7.3130" step="0.000001">
-      </div>
-      <div>
-        <label>Longitude</label>
-        <input type="number" id="t-lng" placeholder="cth. 108.3450" step="0.000001">
-      </div>
-      <div class="fg-full">
-        <button class="dp-btn-pick" onclick="pickCoordFromMap('tambah')">📍 Pilih Koordinat dari Peta</button>
-      </div>
-    </div>
-    <div class="dp-actions">
-      <button class="dp-btn-cancel" onclick="resetForm('tambah')">Reset</button>
-      <button class="dp-btn-save" onclick="tambahData()">Simpan Data</button>
-    </div>
-  </div>
-
-  <!-- Tab: Ubah -->
-  <div class="dp-body hidden" id="tab-ubah">
-    <div class="dp-form-title">Cari & Edit Data</div>
-    <div class="dp-search-row">
-      <input type="text" id="u-search" placeholder="Cari NPSN atau nama lembaga..." oninput="searchForEdit()">
-    </div>
-    <div id="u-results"></div>
-    <div id="u-edit-area" class="hidden">
-      <div class="form-grid" id="form-ubah">
-        <div class="fg-full">
-          <label>NPSN</label>
-          <input type="text" id="u-npsn" readonly style="opacity:.5;cursor:not-allowed">
-        </div>
-        <div class="fg-full">
-          <label>Nama Lembaga <span class="req">*</span></label>
-          <input type="text" id="u-nama" placeholder="Nama lengkap lembaga">
-        </div>
-        <div class="fg-full">
-          <label>Alamat</label>
-          <input type="text" id="u-alamat" placeholder="Jalan / Dusun / RT RW">
-        </div>
-        <div>
-          <label>Desa <span class="req">*</span></label>
-          <input type="text" id="u-desa" placeholder="Nama desa">
-        </div>
-        <div>
-          <label>Kecamatan <span class="req">*</span></label>
-          <select id="u-kecamatan"></select>
-        </div>
-        <div>
-          <label>Bentuk <span class="req">*</span></label>
-          <select id="u-bentuk">
-            <option value="TK">TK</option>
-            <option value="KB">KB</option>
-            <option value="SPS">SPS</option>
-            <option value="TPA">TPA</option>
-            <option value="PKBM">PKBM</option>
-            <option value="SKB">SKB</option>
-          </select>
-        </div>
-        <div>
-          <label>Status <span class="req">*</span></label>
-          <select id="u-status">
-            <option value="Negeri">Negeri</option>
-            <option value="Swasta">Swasta</option>
-          </select>
-        </div>
-        <div>
-          <label>Latitude</label>
-          <input type="number" id="u-lat" placeholder="cth. -7.3130" step="0.000001">
-        </div>
-        <div>
-          <label>Longitude</label>
-          <input type="number" id="u-lng" placeholder="cth. 108.3450" step="0.000001">
-        </div>
-        <div class="fg-full">
-          <button class="dp-btn-pick" onclick="pickCoordFromMap('ubah')">📍 Pilih Koordinat dari Peta</button>
-        </div>
-      </div>
-      <div class="dp-actions">
-        <button class="dp-btn-cancel" onclick="cancelEdit()">Batal</button>
-        <button class="dp-btn-save" onclick="simpanEdit()">Simpan Perubahan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tab: Hapus -->
-  <div class="dp-body hidden" id="tab-hapus">
-    <div class="dp-form-title">Hapus Data Lembaga</div>
-    <div class="dp-search-row">
-      <input type="text" id="h-search" placeholder="Cari NPSN atau nama lembaga..." oninput="searchForDelete()">
-    </div>
-    <div id="h-results"></div>
-    <div id="h-confirm" class="hidden">
-      <div class="dp-danger-box">
-        <div class="dp-danger-icon">⚠️</div>
-        <div>
-          <div class="dp-danger-title">Konfirmasi Hapus</div>
-          <div id="h-confirm-text" class="dp-danger-msg"></div>
-        </div>
-      </div>
-      <div class="dp-actions">
-        <button class="dp-btn-cancel" onclick="cancelDelete()">Batal</button>
-        <button class="dp-btn-delete" onclick="konfirmasiHapus()">Ya, Hapus Data</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tab: Export -->
-  <div class="dp-body hidden" id="tab-export">
-    <div class="dp-form-title">Export Data</div>
-    <div class="export-info">
-      <div class="ei-row">
-        <span class="ei-label">Total Data</span>
-        <span class="ei-val" id="exp-total">—</span>
-      </div>
-      <div class="ei-row">
-        <span class="ei-label">Data Ditambah (sesi ini)</span>
-        <span class="ei-val" id="exp-added">—</span>
-      </div>
-      <div class="ei-row">
-        <span class="ei-label">Data Diedit (sesi ini)</span>
-        <span class="ei-val" id="exp-edited">—</span>
-      </div>
-      <div class="ei-row">
-        <span class="ei-label">Data Dihapus (sesi ini)</span>
-        <span class="ei-val" id="exp-deleted">—</span>
-      </div>
-    </div>
-    <div class="dp-actions" style="margin-top:20px;flex-direction:column;gap:10px">
-      <button class="dp-btn-save" onclick="exportJSON()" style="width:100%">📥 Download schools.json</button>
-      <button class="dp-btn-cancel" onclick="exportCSV()" style="width:100%">📋 Download CSV</button>
-    </div>
-    <div class="export-note">💡 Download file JSON lalu ganti file <code>schools.json</code> di folder proyek untuk menyimpan perubahan secara permanen.</div>
-  </div>
-</div>
-
-<!-- Toast notification -->
-<div id="toast"></div>
-
-<!-- Coord picker overlay -->
-<div id="coord-picker-bar" class="hidden">
-  <span>📍 Klik pada peta untuk memilih koordinat</span>
-  <button onclick="cancelCoordPick()">✕ Batal</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
