@@ -939,8 +939,7 @@ function exportCSV(onlyFiltered = false) {
   const escapeCsv = v => {
     const str = v == null ? '' : String(v).replace(/"/g, '""');
     return /[",
-
-]/.test(str) ? `"${str}"` : str;
+]/.test(str) ? `"${str}"` : str;
   };
   const csv = [
     headers.join(','),
